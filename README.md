@@ -12,6 +12,30 @@ The Flask app that will be used for this project consists of a simple API with t
 
 The app relies on a secret set as the environment variable `JWT_SECRET` to produce a JWT. The built-in Flask server is adequate for local development, but not production, so you will be using the production-ready [Gunicorn](https://gunicorn.org/) server when deploying the app.
 
+## Local development and tests
+
+Create a local environment file from the example and replace its placeholder with a private secret:
+
+```bash
+cp .env.example .env_file
+```
+
+Install the requirements and run the test suite:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest test_main.py
+```
+
+Build and run the container locally:
+
+```bash
+docker build -t flask-eks-deployment .
+docker run --rm -p 8080:8080 --env-file .env_file flask-eks-deployment
+```
+
+The local environment file is ignored by Git. In CodeBuild, `JWT_SECRET` comes from SSM Parameter Store and is created as a Kubernetes Secret for the deployment.
+
 
 
 ## Prerequisites
@@ -54,8 +78,8 @@ python -m pip install --upgrade pip==20.2.3
 1. Fork the <a href="https://github.com/udacity/cd0157-Server-Deployment-and-Containerization" target="_blank">Server and Deployment Containerization Github repo</a> to your Github account.
 1. Locally clone your forked version to begin working on the project.
 ```bash
-git clone https://github.com/SudKul/cd0157-Server-Deployment-and-Containerization.git
-cd cd0157-Server-Deployment-and-Containerization/
+git clone https://github.com/preeti13456/flask-eks-deployment.git
+cd flask-eks-deployment/
 ```
 1. These are the files relevant for the current project:
 ```bash

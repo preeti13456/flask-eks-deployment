@@ -2,24 +2,22 @@
 Tests for jwt flask app.
 '''
 import os
-import json
 import pytest
+
+SECRET = 'TestSecret'
+os.environ.setdefault('JWT_SECRET', SECRET)
 
 import main
 
-SECRET = 'TestSecret'
-TOKEN = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE1NjEzMDY3OTAsIm5iZiI6MTU2MDA5NzE5MCwiZW1haWwiOiJ3b2xmQHRoZWRvb3IuY29tIn0.IpM4VMnqIgOoQeJxUbLT-cRcAjK41jronkVrqRLFmmk'
 EMAIL = 'wolf@thedoor.com'
 PASSWORD = 'huff-puff'
 
+
 @pytest.fixture
 def client():
-    os.environ['JWT_SECRET'] = SECRET
     main.APP.config['TESTING'] = True
     client = main.APP.test_client()
-
     yield client
-
 
 
 def test_health(client):
@@ -29,12 +27,32 @@ def test_health(client):
 
 
 def test_auth(client):
-    body = {'email': EMAIL,
-            'password': PASSWORD}
-    response = client.post('/auth', 
-                           data=json.dumps(body),
-                           content_type='application/json')
+    response = client.post('/auth', json={
+        'email': EMAIL,
+        'password': PASSWORD,
+    })
 
     assert response.status_code == 200
     token = response.json['token']
     assert token is not None
+
+
+def test_contents_requires_auth(client):
+    response = client.get('/contents')
+    assert response.status_code == 401
+
+
+def test_contents_returns_token_data(client):
+    auth_response = client.post('/auth', json={
+        'email': EMAIL,
+        'password': PASSWORD,
+    })
+    token = auth_response.json['token']
+
+    response = client.get(
+        '/contents',
+        headers={'Authorization': f'Bearer {token}'},
+    )
+
+    assert response.status_code == 200
+    assert response.json['email'] == EMAIL

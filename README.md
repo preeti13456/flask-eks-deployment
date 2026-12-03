@@ -34,7 +34,7 @@ docker build -t flask-eks-deployment .
 docker run --rm -p 8080:8080 --env-file .env_file flask-eks-deployment
 ```
 
-The local environment file is ignored by Git. In CodeBuild, `JWT_SECRET` comes from SSM Parameter Store and is created as a Kubernetes Secret for the deployment.
+The local environment file is excluded from Git and Docker build contexts. In CodeBuild, `JWT_SECRET` comes from SSM Parameter Store and is created as a Kubernetes Secret for the deployment.
 
 
 

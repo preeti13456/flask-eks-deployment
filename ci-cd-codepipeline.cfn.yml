@@ -152,7 +152,7 @@ Resources:
             except Exception as e:
               print(e)
               response['Status'] = 'FAILED'
-              response["Reason"] = e
+              response["Reason"] = str(e)
               response['Data'] = {"Message": "Resource creation failed"}
 
             response_body = json.dumps(response)
